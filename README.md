@@ -211,7 +211,7 @@ Pilha de protocolos:
 - **Scripts** `.cha` e binários `.bin` (carregados em 0x20000)
 - **Perfil**: `C:/.VAR/PROFILE.CHA` e `TTYn.CHA` rodam ao abrir o terminal
 - **Terminais virtuais** (Alt+F1–F8), com nome e comando de início por terminal
-![Terminais virtuais, e variáveis](https://i.imgur.com/ywCVJsh.png)
+![Terminais virtuais e variáveis](https://i.imgur.com/ywCVJsh.png)
 
 - **fasm**: assembler x86-32 próprio (sintaxe Intel, modo protegido flat) que gera `.bin`
   - quase todo o conjunto do 386: aritmética, lógicas, deslocamentos, `movzx/movsx`, `bt*`, `bsf/bsr`, `setCC`, `cmovCC`, strings com `rep`, `in/out`, registradores de controle, `lgdt/lidt`, `cpuid`, `rdtsc`, `rdmsr`...
