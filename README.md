@@ -8,6 +8,8 @@ Sistema operacional minimalista escrito em C e Assembly x86, com bootloader pró
 
 Roda a partir de um 386, foi pensado para caber em cerca de 4 MiB de RAM e já foi testado em QEMU, 86Box e em PC real (placa H61, BIOS AMI, sem porta PS/2, saída HDMI, boot por Ventoy).
 
+**Também disponível em ISO (CD):** a imagem pronta para gravar ou usar em máquina virtual fica na página de [Releases](../../releases). O projeto que gera a ISO (isolinux + memdisk) tem repositório separado: **ISO-For-FreeRootSDOS** — <REPOSITORY_URL>.
+
 ---
 
 ## Estrutura do projeto
@@ -114,7 +116,7 @@ Na v0.7 o Stage 2 só carregava o kernel. Na v2.0 virou um pequeno ambiente de b
 |---|---|
 | `A:` | Disquete FAT12 (boot, troca de disco automática, formatação rápida) |
 | `B:` | Segundo disquete, se o PC tiver |
-| `C:` | Disco do sistema, FRFS, persistente (ATA/IDE) |
+| `C:` | Disco do sistema, FRFS, persistente (ATA/IDE). Na ISO (memdisk) vira outra letra para o `H:` |
 | `H:` | Memória RAM, volátil |
 
 - **Disquetes** (novo na 0.8): boot por disquete, FAT12 completo em `A:` e `B:`, troca de disco detectada sozinha, `format A:` rápido, e cópia entre disquete, disco e RAM
@@ -124,7 +126,7 @@ Na v0.7 o Stage 2 só carregava o kernel. Na v2.0 virou um pequeno ambiente de b
 - **FRFS**: sistema próprio, diretórios, nomes 8.3, sem diferenciar maiúsculas
 - Caminhos com barra normal: `A:/docs/a.txt`, `C:leia.txt`, `/raiz.txt`
 - Cada unidade lembra a própria pasta atual
-- Suporte a memdisk (imagem carregada por Ventoy)
+- Suporte a memdisk (imagem carregada por Ventoy ou pela ISO): o loader detecta o memdisk sozinho e, nesse caso, o disquete de boot não vira disco do sistema. `A:` e `B:` ficam livres para disquetes reais e `C:` aponta para o heap (`H:`), sem persistência
 - Copiar e mover entre unidades, com curingas (`*` e `?`) e pastas
 
 ### Som — HAL com detecção automática
@@ -289,6 +291,21 @@ Teste de compatibilidade com hardware legado:
 ```bash
 qemu-system-i386 -cpu 486 -drive format=raw,file=os_image.img,if=ide
 ```
+
+### Rodar pela ISO (CD)
+
+Baixe `freerootsdos.iso` na página de [Releases](https://github.com/LuuunodotXD/The-FreeRootSDOS/releases) (ou gere a sua com o projeto **ISO-For-FreeRootSDOS**, que usa ISOLINUX 4.07 + MEMDISK e a imagem `os_image.img` deste projeto). A mesma imagem serve para disquete, HD e CD, sem flag de build.
+
+```bash
+qemu-system-i386 -cdrom freerootsdos.iso -boot d \
+  -netdev user,id=net0 -device rtl8139,netdev=net0
+```
+
+Para testar `A:`/`B:` com disquetes reais ou imagens, acrescente `-fda disco.img` (e `-fdb outro.img`).
+
+Como a imagem roda na RAM (MEMDISK), nada é gravado: `C:` é o `H:` e tudo some ao reiniciar. A ISO também é híbrida, então pode ser gravada em pendrive.
+
+**Projeto da ISO (ISO-For-FreeRootSDOS):** <https://github.com/LuuunodotXD/ISO-For-FreeRootSDOS>
 
 ### Rodar em PC real
 
